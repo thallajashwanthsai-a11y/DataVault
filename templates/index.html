@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataVault | Your Data, Your Control</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon"><i class="symbol">D</i></div>
+            <span>Data<span class="orange">Vault</span></span>
+        </div>
+
+        <div class="sidebar-label">WORKSPACE</div>
+
+        <a href="{{ url_for('index') }}" class="nav-link active">
+            <span>▦</span> Dashboard
+        </a>
+
+        <a href="{{ url_for('add_record') }}" class="nav-link">
+            <span>＋</span> Add New Record
+        </a>
+
+        <div class="sidebar-bottom">
+            <div class="storage-card">
+                <div class="storage-icon">✦</div>
+                <h4>Your data, organized.</h4>
+                <p>Keep all your important information in one secure place.</p>
+            </div>
+            <div class="sidebar-footer">DATAVAULT © 2026</div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <div class="breadcrumb">Workspace / <strong>Dashboard</strong></div>
+                <h1>Dashboard</h1>
+            </div>
+
+            <a href="{{ url_for('add_record') }}" class="top-add-button">
+                ＋ Add Record
+            </a>
+        </header>
+
+        <section class="welcome-section">
+            <div>
+                <span class="welcome-tag">YOUR PERSONAL DATABASE</span>
+                <h2>Your Data. <span>Your Control.</span></h2>
+                <p>Manage, organize and access all your records in one place.</p>
+            </div>
+            <div class="welcome-decoration">D</div>
+        </section>
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon orange-bg">▤</div>
+                    <span class="stat-label">ALL RECORDS</span>
+                </div>
+                <h3>{{ total_records }}</h3>
+                <p>Total stored records</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon cream-bg">▦</div>
+                    <span class="stat-label">CATEGORIES</span>
+                </div>
+                <h3>{{ total_categories }}</h3>
+                <p>Organized categories</p>
+            </div>
+
+        </section>
+
+        <section class="records-section">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-kicker">YOUR COLLECTION</span>
+                    <h2>Recent Records</h2>
+                    <p>All your information, neatly organized.</p>
+                </div>
+            </div>
+
+            <form method="GET" action="{{ url_for('index') }}" class="search-form">
+                <div class="search-box">
+                    <span>⌕</span>
+                    <input
+                        type="text"
+                        name="search"
+                        placeholder="Search records by title, category or description..."
+                        value="{{ search }}"
+                    >
+                </div>
+                <button type="submit" class="search-button">Search</button>
+            </form>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>RECORD</th>
+                            <th>CATEGORY</th>
+                            <th>DESCRIPTION</th>
+                            <th>CREATED</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for record in records %}
+                        <tr>
+                            <td>
+                                <div class="record-title">
+                                    <div class="record-icon">▤</div>
+                                    <strong>{{ record['title'] }}</strong>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="category-badge">
+                                    {{ record['category'] }}
+                                </span>
+                            </td>
+                            <td class="description-cell">
+                                {{ record['description'] or 'No description' }}
+                            </td>
+                            <td class="date-cell">{{ record['created_at'] }}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="{{ url_for('edit_record', record_id=record['id']) }}"
+                                       class="edit-button">Edit</a>
+
+                                    <form method="POST"
+                                          action="{{ url_for('delete_record', record_id=record['id']) }}"
+                                          onsubmit="return confirm('Are you sure you want to delete this record?');">
+                                        <button type="submit" class="delete-button">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5">
+                                <div class="empty-state">
+                                    <div class="empty-icon">▤</div>
+                                    <h3>No records found</h3>
+                                    <p>
+                                        {% if search %}
+                                            Try another search term.
+                                        {% else %}
+                                            Start building your database by adding your first record.
+                                        {% endif %}
+                                    </p>
+                                    <a href="{{ url_for('add_record') }}" class="empty-button">
+                                        ＋ Create Your First Record
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="records-footer">
+                <span>Showing {{ records|length }} record(s)</span>
+                <span>Powered by <strong>DataVault</strong></span>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+</body>
+</html>
